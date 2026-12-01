@@ -56,7 +56,7 @@
         "status": "active",
         "name": "Core maintenance and security",
         "description": "Yearly support for ongoing unrs-resolver maintenance: resolver correctness and security, Node.js/TypeScript/ESLint compatibility, NAPI and WebAssembly builds, release infrastructure, documentation and issue/PR triage.",
-        "amount": 50000,
+        "amount": 25000,
         "currency": "USD",
         "frequency": "yearly",
         "channels": ["bank", "github-sponsors"]
