@@ -1,0 +1,76 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "JounQin",
+    "email": "admin@1stg.me",
+    "description": "Frontend/platform engineer and long-time maintainer of developer tooling in the ESLint, Prettier and module-resolution ecosystem. Maintains unrs-resolver and related packages used across the JavaScript toolchain.",
+    "webpageUrl": {
+      "url": "https://github.com/JounQin"
+    }
+  },
+  "projects": [
+    {
+      "guid": "unrs-resolver",
+      "name": "unrs-resolver",
+      "description": "unrs-resolver is a Rust port of webpack's enhanced-resolve, providing ESM and CommonJS module resolution with Node.js bindings via NAPI and a WebAssembly target. It is used by ESLint import resolution and TypeScript tooling, and part of its work has been upstreamed to oxc-resolver.",
+      "webpageUrl": {
+        "url": "https://github.com/unrs/unrs-resolver"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/unrs/unrs-resolver"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": [
+        "rust",
+        "nodejs",
+        "module-resolution",
+        "napi",
+        "webassembly",
+        "esm",
+        "commonjs",
+        "developer-tools",
+        "performance"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank",
+        "type": "bank",
+        "description": "International bank transfer. Account details are provided privately on request."
+      },
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/JounQin",
+        "description": "JounQin on GitHub Sponsors."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "core-maintenance",
+        "status": "active",
+        "name": "Core maintenance and security",
+        "description": "Yearly support for ongoing unrs-resolver maintenance: resolver correctness and security, Node.js/TypeScript/ESLint compatibility, NAPI and WebAssembly builds, release infrastructure, documentation and issue/PR triage.",
+        "amount": 25000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": ["bank", "github-sponsors"]
+      },
+      {
+        "guid": "community-support",
+        "status": "active",
+        "name": "Community support",
+        "description": "Recurring support of any amount from individuals and companies.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": ["github-sponsors"]
+      }
+    ]
+  }
+}
