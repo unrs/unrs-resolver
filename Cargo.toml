@@ -123,11 +123,11 @@ document-features = { version = "0.2.12", optional = true }
 rustix = { version = "1.1.4", features = ["fs"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "0.62.2", features = ["Win32_Storage_FileSystem"] }
+windows = { version = "0.101.0", features = ["Win32_Storage_FileSystem"] }
 
 [target.'cfg(target_endian = "little")'.dependencies]
 # simd-json only works on little-endian systems
-simd-json = { version = "0.18.0", default-features = false, features = ["runtime-detection"] }
+simd-json = { version = "0.19.0", default-features = false, features = ["runtime-detection"] }
 self_cell = "1" # Used by simd implementation for self-referential struct
 
 [dev-dependencies]
@@ -137,10 +137,10 @@ pico-args = "0.5.0"
 rayon = { version = "1.12.0" }
 regress = { version = "0.12" } # ECMAScript regex engine for testing `Restriction::Fn`
 vfs = "0.13.0" # for testing with in memory file system
-walkdir = "2" # for loading benchmark fixtures
+walkdir = "3" # for loading benchmark fixtures
 
 [target.'cfg(target_os = "windows")'.dev-dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_Storage", "Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Storage", "Win32_Storage_FileSystem"] }
 
 [features]
 default = []
