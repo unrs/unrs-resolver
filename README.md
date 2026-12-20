@@ -229,6 +229,14 @@ See [index.d.ts](https://github.com/unrs/unrs-resolver/blob/main/napi/index.d.ts
 | roots                                 | []                        | A list of root paths                                                                                                                                      |
 | symlinks                              | true                      | Whether to resolve symlinks to their symlinked location                                                                                                   |
 | allowPackageExportsInDirectoryResolve | false                     | Allow `exports` field in `require('../directory')`. Not part of `enhanced-resolve`.                                                                       |
+| typesVersions                         | true                      | TypeScript version policy: `true` preserves legacy behavior, `false` ignores versioned types, `'latest'`, or a version such as `'6.0.3'`.                 |
+
+`typesVersions` controls both `resolveDts*`'s selection of the package.json `typesVersions`
+entry and versioned `types@...` conditions in `exports` / `imports`. With `'latest'` or a
+version string, those conditions match when `types` is in `conditionNames` and the range
+matches. `'latest'` means newer than any range, not the installed TypeScript version:
+`>=5.5` matches, while `<6` does not. The default `true` keeps the first `typesVersions`
+entry and does not automatically match versioned type conditions.
 
 ### TypeScript Configuration
 
