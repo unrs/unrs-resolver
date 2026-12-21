@@ -195,6 +195,33 @@ fn types_versions_ranges() {
 }
 
 #[test]
+fn types_versions_key_order() {
+    let pkg = dts_fixture().join("node_modules/ordered-types-versions");
+    let cases = [
+        (TypesVersions::First, "fallback"),
+        (TypesVersions::Latest, "fallback"),
+        (TypesVersions::Version("0.5.0".into()), "numeric"),
+        (TypesVersions::Version("4.9.5".into()), "fallback"),
+        (TypesVersions::Version("5.6.3".into()), "numeric"),
+        (TypesVersions::Version("6.0.3".into()), "numeric"),
+        (TypesVersions::Version("4294967294.0.0".into()), "numeric"),
+        (TypesVersions::Version("4294967295.0.0".into()), "fallback"),
+    ];
+    for (types_versions, dir) in cases {
+        let r = Resolver::new(ResolveOptions {
+            types_versions: types_versions.clone(),
+            ..ResolveOptions::default()
+        });
+        for (specifier, file) in
+            [("ordered-types-versions", "index.d.ts"), ("ordered-types-versions/sub", "sub.d.ts")]
+        {
+            let result = r.resolve_dts(containing_file(), specifier).unwrap();
+            assert_eq!(result.path(), pkg.join(dir).join(file), "{types_versions:?} {specifier}");
+        }
+    }
+}
+
+#[test]
 fn types_versions_wildcard_range() {
     // The `*` range matches any version
     for types_versions in [TypesVersions::Latest, TypesVersions::Version("6.0.3".into())] {

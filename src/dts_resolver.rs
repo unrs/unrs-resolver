@@ -669,10 +669,14 @@ impl ResolverImpl {
                 .find_map(|(_version_range, paths_value)| Self::dts_version_paths(&paths_value));
         };
 
-        // TypeScript picks the first entry whose range matches, skipping invalid ranges.
-        let (_, paths_value) = types_versions.iter().find(|(version_range, _)| {
-            VersionRange::parse(version_range).is_some_and(|range| range.test(&version))
-        })?;
+        // Matching integer ranges below u32::MAX are JavaScript array-index keys.
+        // Visit them first, preserving insertion order for all other matching ranges.
+        let (_, paths_value) = types_versions
+            .iter()
+            .filter(|(version_range, _)| {
+                VersionRange::parse(version_range).is_some_and(|range| range.test(&version))
+            })
+            .min_by_key(|(version_range, _)| version_range.parse::<u32>().unwrap_or(u32::MAX))?;
         Self::dts_version_paths(&paths_value)
     }
 
