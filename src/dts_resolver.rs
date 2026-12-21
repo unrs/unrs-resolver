@@ -671,13 +671,13 @@ impl ResolverImpl {
 
         // Matching integer ranges below u32::MAX are JavaScript array-index keys.
         // Visit them first, preserving insertion order for all other matching ranges.
-        let (_, paths_value) = types_versions
-            .iter()
-            .filter(|(version_range, _)| {
+        let version_range = pkg
+            .types_versions_keys()
+            .filter(|version_range| {
                 VersionRange::parse(version_range).is_some_and(|range| range.test(&version))
             })
-            .min_by_key(|(version_range, _)| version_range.parse::<u32>().unwrap_or(u32::MAX))?;
-        Self::dts_version_paths(&paths_value)
+            .min_by_key(|version_range| version_range.parse::<u32>().unwrap_or(u32::MAX))?;
+        Self::dts_version_paths(&types_versions.get(version_range)?)
     }
 
     fn dts_version_paths(paths_value: &ImportsExportsEntry) -> Option<Vec<(String, Vec<String>)>> {

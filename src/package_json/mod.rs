@@ -111,6 +111,17 @@ pub trait PackageJsonBackend {
         Self: 'a;
 
     fn root(&self) -> &Self::Value<'_>;
+
+    /// Version range keys in source order, independent of the backend's map storage.
+    fn types_versions_keys(&self) -> impl Iterator<Item = &str> {
+        self.root()
+            .as_object()
+            .and_then(|root| root.get("typesVersions"))
+            .and_then(JsonValue::as_object)
+            .into_iter()
+            .flat_map(JsonObject::iter)
+            .map(|(key, _)| key)
+    }
 }
 
 /// Navigate `fields` along `path` (e.g. `["exports"]` or `["a", "b"]`), returning the value.
@@ -280,6 +291,10 @@ impl<S: PackageJsonBackend> PackageJsonGeneric<S> {
         &self,
     ) -> Option<ImportsExportsMapGeneric<'_, <S::Value<'_> as JsonValue>::Object>> {
         Some(ImportsExportsMapGeneric(self.field("typesVersions")?.as_object()?))
+    }
+
+    pub(crate) fn types_versions_keys(&self) -> impl Iterator<Item = &str> {
+        self.store.types_versions_keys()
     }
 
     /// The "main" field defines the entry point of a package when imported by

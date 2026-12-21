@@ -222,6 +222,28 @@ fn types_versions_key_order() {
 }
 
 #[test]
+fn types_versions_large_key_order() {
+    let pkg = dts_fixture().join("node_modules/large-types-versions");
+    let cases = [
+        (TypesVersions::Latest, "first"),
+        (TypesVersions::Version("6.0.3".into()), "first"),
+        (TypesVersions::Version("5.6.3".into()), "later"),
+    ];
+    for (types_versions, dir) in cases {
+        let r = Resolver::new(ResolveOptions {
+            types_versions: types_versions.clone(),
+            ..ResolveOptions::default()
+        });
+        for (specifier, file) in
+            [("large-types-versions", "index.d.ts"), ("large-types-versions/sub", "sub.d.ts")]
+        {
+            let result = r.resolve_dts(containing_file(), specifier).unwrap();
+            assert_eq!(result.path(), pkg.join(dir).join(file), "{types_versions:?} {specifier}");
+        }
+    }
+}
+
+#[test]
 fn types_versions_wildcard_range() {
     // The `*` range matches any version
     for types_versions in [TypesVersions::Latest, TypesVersions::Version("6.0.3".into())] {
