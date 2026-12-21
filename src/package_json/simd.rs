@@ -11,7 +11,7 @@
 use std::path::PathBuf;
 
 use self_cell::MutBorrow;
-use simd_json::BorrowedValue;
+use simd_json::{BorrowedValue, prelude::ValueIntoObject};
 
 use super::{
     ImportsExportsArrayGeneric, ImportsExportsEntryGeneric, ImportsExportsKind,
@@ -22,6 +22,32 @@ use crate::{FileSystem, JSONError, replace_bom_with_whitespace};
 // Use simd_json's Object type which handles the hasher correctly based on features
 type BorrowedObject<'a> = simd_json::value::borrowed::Object<'a>;
 
+pub struct ParsedPackageJson<'a> {
+    root: BorrowedValue<'a>,
+    types_versions_keys: Vec<&'a str>,
+}
+
+impl<'a> ParsedPackageJson<'a> {
+    fn parse(bytes: &'a mut [u8]) -> simd_json::Result<Self> {
+        let tape = simd_json::to_tape(bytes)?;
+        // The tape retains source order even when BorrowedObject uses hash storage.
+        let types_versions_keys = tape
+            .as_value()
+            .into_object()
+            .and_then(|root| {
+                root.iter()
+                    .filter(|(key, _)| *key == "typesVersions")
+                    .last()
+                    .map(|(_, value)| value)
+            })
+            .and_then(ValueIntoObject::into_object)
+            .map(|object| object.keys().collect())
+            .unwrap_or_default();
+        let root = simd_json::value::lazy::Value::from_tape(tape.as_value()).into_value();
+        Ok(Self { root, types_versions_keys })
+    }
+}
+
 // `pub` because it appears as the type parameter of the public `PackageJson` alias. The
 // `self_cell!`-generated `pub` constructors take `impl FnOnce`; the module-level
 // `expect(clippy::impl_trait_in_params)` above silences clippy for those generated items.
@@ -30,7 +56,7 @@ self_cell::self_cell! {
         owner: MutBorrow<Vec<u8>>,
 
         #[covariant]
-        dependent: BorrowedValue,
+        dependent: ParsedPackageJson,
     }
 }
 
@@ -101,7 +127,11 @@ impl PackageJsonBackend for PackageJsonCell {
     type Value<'a> = BorrowedValue<'a>;
 
     fn root(&self) -> &Self::Value<'_> {
-        self.borrow_dependent()
+        &self.borrow_dependent().root
+    }
+
+    fn types_versions_keys(&self) -> impl Iterator<Item = &str> {
+        self.borrow_dependent().types_versions_keys.iter().copied()
     }
 }
 
@@ -125,7 +155,7 @@ impl PackageJson {
         // Create the self-cell with the JSON bytes and parsed BorrowedValue
         let cell = PackageJsonCell::try_new(MutBorrow::new(json), |bytes| {
             // Use MutBorrow to safely get mutable access for simd_json parsing
-            simd_json::to_borrowed_value(bytes.borrow_mut())
+            ParsedPackageJson::parse(bytes.borrow_mut())
         })
         .map_err(|simd_error| {
             // Fallback: re-read the file and parse with serde_json to get detailed error information
