@@ -658,15 +658,13 @@ impl ResolverImpl {
         let types_versions = pkg.types_versions()?;
         let version = match &self.options.types_versions {
             TypesVersions::Ignore => return None,
-            TypesVersions::First => None,
-            TypesVersions::Latest => Some(Version::LATEST),
-            TypesVersions::Version(version) => Some(Version::parse(version)?),
-        };
-
-        let Some(version) = version else {
-            return types_versions
-                .iter()
-                .find_map(|(_version_range, paths_value)| Self::dts_version_paths(&paths_value));
+            TypesVersions::First => {
+                return types_versions.iter().find_map(|(_version_range, paths_value)| {
+                    Self::dts_version_paths(&paths_value)
+                });
+            }
+            TypesVersions::Latest => Version::LATEST,
+            TypesVersions::Version(version) => Version::parse(version)?,
         };
 
         // Matching integer ranges below u32::MAX are JavaScript array-index keys.
